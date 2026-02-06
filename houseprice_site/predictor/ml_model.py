@@ -2,29 +2,41 @@ import numpy as np
 import pandas as pd
 from sklearn.tree import DecisionTreeRegressor
 
+# Train model once
+np.random.seed(42)
+
+rows = 300
+Area = np.random.randint(600, 2500, rows)
+Bedrooms = np.random.randint(1, 6, rows)
+Bathrooms = np.random.randint(1, 4, rows)
+Age = np.random.randint(0, 30, rows)
+
+Price = (
+    Area * 3000 +
+    Bedrooms * 500000 +
+    Bathrooms * 300000 -
+    Age * 80000
+)
+
+Price = np.maximum(Price, 1500000)
+
+df = pd.DataFrame({
+    'Area': Area,
+    'Bedrooms': Bedrooms,
+    'Bathrooms': Bathrooms,
+    'Age': Age,
+    'Price': Price
+})
+
+X = df[['Area', 'Bedrooms', 'Bathrooms', 'Age']]
+y = df['Price']
+
+model = DecisionTreeRegressor(max_depth=6, random_state=1)
+model.fit(X, y)
+
 def predict_price(area, bedrooms, bathrooms, age):
-    data = {
-        'Area': [800, 1000, 1200, 1500, 1800],
-        'Bedrooms': [2, 2, 3, 3, 4],
-        'Bathrooms': [1, 2, 2, 3, 3],
-        'Age': [15, 10, 8, 5, 2],
-        'Price': [3000000, 4000000, 5000000, 6500000, 8000000]
-    }
-
-    df = pd.DataFrame(data)
-
-    # Features and target
-    X = df[['Area', 'Bedrooms', 'Bathrooms', 'Age']]
-    y = df['Price']
-
-    # Decision Tree model
-    model = DecisionTreeRegressor(max_depth=4, random_state=1)
-    model.fit(X, y)
-
-    # New house data (use DataFrame to avoid warnings)
-    new_house = pd.DataFrame(
+    data = pd.DataFrame(
         [[area, bedrooms, bathrooms, age]],
         columns=['Area', 'Bedrooms', 'Bathrooms', 'Age']
     )
-
-    return int(model.predict(new_house)[0])
+    return int(model.predict(data)[0])

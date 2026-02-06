@@ -5,11 +5,18 @@ def home(request):
     price = None
 
     if request.method == "POST":
-        area = int(request.POST['area'])
-        bedrooms = int(request.POST['bedrooms'])
-        bathrooms = int(request.POST['bathrooms'])
-        age = int(request.POST['age'])
+        try:
+            area = int(request.POST.get('area', 0))
+            bedrooms = int(request.POST.get('bedrooms', 0))
+            bathrooms = int(request.POST.get('bathrooms', 0))
+            age = int(request.POST.get('age', 0))
 
-        price = predict_price(area, bedrooms, bathrooms, age)
+            price = predict_price(area, bedrooms, bathrooms, age)
 
-    return render(request, 'index.html', {'price': price})
+        except ValueError:
+            price = None
+
+    return render(request, 'index.html', {
+        'price': price,
+        'request': request
+    })
